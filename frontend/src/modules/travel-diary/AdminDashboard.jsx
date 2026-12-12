@@ -3,8 +3,10 @@ import toast from 'react-hot-toast';
 import { BookOpen, Compass, Map, ShieldCheck, Users } from 'lucide-react';
 import { adminAPI } from '../../services/api';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import UserManagement from './UserManagement';
+import './TravelDiary.css';
 
-const AdminDashboardPage = () => {
+const AdminDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +24,7 @@ const AdminDashboardPage = () => {
   const { stats, recentUsers, recentTrips } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="travel-diary-module space-y-6">
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-sky-400">
           <ShieldCheck className="h-6 w-6" />
@@ -49,22 +51,7 @@ const AdminDashboardPage = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-          <h2 className="text-lg font-extrabold text-slate-900">Registered Travelers</h2>
-          <div className="mt-4 divide-y divide-slate-100">
-            {recentUsers.map((u) => (
-              <div key={u._id} className="flex items-center justify-between py-3 text-sm">
-                <div>
-                  <p className="font-bold text-slate-900">{u.name}</p>
-                  <p className="text-xs text-slate-500">{u.email}</p>
-                </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase text-slate-700">
-                  {u.role}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <UserManagement users={recentUsers} />
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
           <h2 className="text-lg font-extrabold text-slate-900">Recent Trips Across Platform</h2>
@@ -89,4 +76,4 @@ const AdminDashboardPage = () => {
   );
 };
 
-export default AdminDashboardPage;
+export default AdminDashboard;

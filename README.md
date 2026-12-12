@@ -3,45 +3,31 @@
 > **"Plan Better. Travel Happier. Remember Forever."**  
 > *Your Journey, Your Memories, Your Story.*
 
-TripDiary is a full-stack MERN travel planning web application built with **React, Tailwind CSS, Lucide Icons, Node.js, Express.js, and MongoDB/Mongoose**.
+TripDiary is a full-stack MERN travel planning web application built with **React, Tailwind CSS, Lucide Icons, Node.js, Express.js, and MongoDB/Mongoose**, organized into **6 modular feature teams**.
 
 ---
 
-## Key Features
+## Team Modules & GitHub Branches
 
-- **Home & Discovery**: Hero search, Popular Destinations, Trending Places, Why Choose TripDiary, How It Works, Testimonials, and MongoDB-backed Newsletter & Contact forms.
-- **Explore Destinations**: 23 curated Indian & International destinations across **Tamil Nadu, Kerala, Karnataka, Goa, Rajasthan, Himachal Pradesh**, and global icons (**Bali, Paris, Kyoto, Swiss Alps, Santorini, Dubai**), with filters for Country, State, Budget Range, Travel Type, and Category, plus individual destination detail pages.
-- **Authentication & Role-Based Access**: Registration (with validation, duplicate email protection, password hashing via `bcryptjs`), Login (`Remember Me` + Forgot/Reset Password), JWT protected routes, and role-based Admin Console.
-- **User Dashboard**: Personalized welcome banner, live stats (Total trips, Upcoming, Completed, Total budget, Saved wishlist), Quick Actions, Recent & Upcoming trips, Saved Destinations, and Budget Overview.
-- **Create & Manage Trips**: Full trip CRUD, status management (`Planning`, `Upcoming`, `Ongoing`, `Completed`, `Cancelled`), and one-click Trip Duplication (cloning itineraries).
-- **Day-Wise Itinerary Planner**: Interactive timeline layout supporting adding/editing/deleting days and activities, estimated expense tracking, notes, Up/Down activity reordering persisted in MongoDB, and clean print-ready styling (`Print Itinerary`).
-- **My Travel Diary & Budget Manager**: Capture travel stories with moods, highlights, and photos linked to trips, plus cross-trip budget tracking.
+| Member | Module | Frontend Folder | Backend Folder | GitHub Branch |
+| --- | --- | --- | --- | --- |
+| **Member 1** | Home Page | `frontend/src/modules/home/` (`Home.jsx`, `Home.css`, `Hero.jsx`, `FeaturedDestinations.jsx`, `PopularPlaces.jsx`) | — (consumes `/api/destinations`, `/api/newsletter`) | `feature/home-page` |
+| **Member 2** | Authentication | `frontend/src/modules/authentication/` (`Login.jsx`, `Register.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `Profile.jsx`, `Auth.css`) | `backend/modules/authentication/` (`auth.controller.js`, `auth.routes.js`, `auth.service.js`) | `feature/authentication` |
+| **Member 3** | Destination Management | `frontend/src/modules/destinations/` (`DestinationList.jsx`, `DestinationDetails.jsx`, `DestinationSearch.jsx`, `DestinationFilter.jsx`, `Favorites.jsx`, `Destinations.css`) | `backend/modules/destinations/` (`destination.controller.js`, `destination.routes.js`, `destination.service.js`) | `feature/destinations` |
+| **Member 4** | Trip Management | `frontend/src/modules/trip-management/` (`CreateTrip.jsx`, `EditTrip.jsx`, `MyTrips.jsx`, `UpcomingTrips.jsx`, `CompletedTrips.jsx`, `TripManagement.css`) | `backend/modules/trips/` (`trip.controller.js`, `trip.routes.js`, `trip.service.js`) | `feature/trip-management` |
+| **Member 5** | Itinerary & Budget | `frontend/src/modules/itinerary-budget/` (`Itinerary.jsx`, `DayPlanner.jsx`, `ActivityManager.jsx`, `BudgetCalculator.jsx`, `ExpenseTracker.jsx`, `Itinerary.css`) | `backend/modules/itinerary/` (`itinerary.controller.js`, `itinerary.routes.js`) & `backend/modules/expenses/` (`expense.controller.js`, `expense.routes.js`) | `feature/itinerary-budget` |
+| **Member 6** | Travel Diary & Admin | `frontend/src/modules/travel-diary/` (`TravelDiary.jsx`, `AddMemory.jsx`, `PhotoGallery.jsx`, `MemoryDetails.jsx`, `AdminDashboard.jsx`, `UserManagement.jsx`, `TravelDiary.css`) | `backend/modules/diary/` (`diary.controller.js`, `diary.routes.js`) | `feature/diary-admin` |
 
----
+### Shared Files (Coordinate Before Editing)
+- **Frontend**: `frontend/src/App.jsx`, `frontend/src/main.jsx`, `frontend/src/index.css`, `frontend/src/services/api.js`, `frontend/src/components/Navbar.jsx`, `frontend/src/components/Footer.jsx`, `frontend/src/components/common/`, `frontend/src/components/dashboard/`, `frontend/src/context/AuthContext.jsx`, `frontend/src/layouts/`
+- **Backend**: `backend/server.js`, `backend/config/db.js`, `backend/models/`, `backend/middleware/`, `backend/controllers/adminController.js`, `backend/controllers/miscController.js`, `backend/routes/adminRoutes.js`, `backend/routes/miscRoutes.js`, `backend/utils/`
 
-## Project Structure
-
-```text
-tripdiary/
-  backend/
-    config/         # MongoDB connection
-    controllers/    # Auth, Destinations, Trips, Itinerary, Diary, Misc, Admin
-    middleware/     # JWT protection, role authorization, error handling
-    models/         # Mongoose schemas (User, Destination, Trip, DiaryEntry, Misc)
-    routes/         # Express REST API routes
-    utils/          # JWT helper & auto-seed dataset (22 destinations + demo accounts)
-    server.js       # Express entry point
-  frontend/
-    src/
-      components/   # Navbar, Footer, DestinationCard, DashboardSidebar, ProtectedRoute
-      context/      # AuthContext (JWT, Wishlist, Remember Me)
-      layouts/      # PublicLayout & DashboardLayout
-      pages/        # Public, Auth, and Dashboard pages
-      services/     # Axios API client
-      App.jsx       # React Router setup
-      main.jsx
-  README.md
-```
+### Git Workflow for Team Members
+All 6 feature branches are branched from the latest `main`:
+1. Checkout your assigned branch: `git checkout <your-feature-branch>`
+2. Work only inside your assigned module folders.
+3. Commit only your module changes and push: `git push origin <your-feature-branch>`
+4. Open a Pull Request into `main` and wait for team leader approval before merging.
 
 ---
 
@@ -55,29 +41,27 @@ tripdiary/
 ## Installation & Running Locally
 
 ### 1. Start MongoDB
-Make sure MongoDB is running locally on port `27017`. On Windows (if installed in `C:\Program Files\MongoDB\Server\8.0\bin`):
+Make sure MongoDB is running locally on port `27017`. On Windows:
 ```powershell
 mkdir -Force .\mongodb-data
 & "C:\Program Files\MongoDB\Server\8.0\bin\mongod.exe" --dbpath .\mongodb-data
 ```
 
 ### 2. Install & Start Backend
-```bash
+```powershell
 cd tripdiary/backend
 npm install
 npm run dev
 ```
-> The backend runs on `http://localhost:5000` and **automatically seeds** 23 destinations, demo traveler data, and an admin user on first startup.  
-> To manually re-seed at any time: `npm run seed`
+> Runs on `http://localhost:5000` and **automatically seeds** 23 destinations, demo traveler data, and an admin user on first startup (`npm run seed` to re-seed manually).
 
 ### 3. Install & Start Frontend
-Open a second terminal:
-```bash
+```powershell
 cd tripdiary/frontend
 npm install
 npm run dev
 ```
-> The frontend runs on `http://localhost:5173` and proxies `/api` requests to `http://localhost:5000`.
+> Runs on `http://localhost:5173` and proxies `/api` requests to `http://localhost:5000`.
 
 ---
 

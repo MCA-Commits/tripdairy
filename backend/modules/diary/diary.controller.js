@@ -1,4 +1,4 @@
-const DiaryEntry = require('../models/DiaryEntry');
+const DiaryEntry = require('../../models/DiaryEntry');
 
 // GET /api/diary
 const getDiaryEntries = async (req, res, next) => {

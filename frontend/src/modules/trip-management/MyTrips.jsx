@@ -16,6 +16,7 @@ import {
 import { tripAPI } from '../../services/api';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import SmartImage from '../../components/common/SmartImage';
+import './TripManagement.css';
 
 const STATUS_TABS = ['All', 'Planning', 'Upcoming', 'Ongoing', 'Completed', 'Cancelled'];
 
@@ -27,21 +28,30 @@ const STATUS_STYLES = {
   Cancelled: 'bg-rose-100 text-rose-800',
 };
 
-const MyTripsPage = () => {
+const MyTrips = ({
+  initialStatus = 'All',
+  allowedStatuses = null,
+  pageTitle = 'My Trips',
+  pageSubtitle = 'Create, edit, duplicate, track status, and open day-wise itineraries.',
+  hideTabs = false,
+}) => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeStatus, setActiveStatus] = useState('All');
+  const [activeStatus, setActiveStatus] = useState(initialStatus);
   const [search, setSearch] = useState('');
 
   const fetchTrips = async () => {
     setLoading(true);
     try {
       const params = {};
-      if (activeStatus !== 'All') params.status = activeStatus;
+      if (!allowedStatuses && activeStatus !== 'All') params.status = activeStatus;
       if (search.trim()) params.search = search.trim();
       const { data } = await tripAPI.getAll(params);
-      setTrips(data.trips || []);
-    } catch (err) {
+      const list = data.trips || [];
+      setTrips(
+        allowedStatuses ? list.filter((t) => allowedStatuses.includes(t.status)) : list
+      );
+    } catch {
       toast.error('Failed to fetch trips.');
     } finally {
       setLoading(false);
@@ -57,7 +67,7 @@ const MyTripsPage = () => {
       const { data } = await tripAPI.update(tripId, { status: newStatus });
       setTrips((prev) => prev.map((t) => (t._id === tripId ? data.trip : t)));
       toast.success(`Trip status changed to ${newStatus}`);
-    } catch (err) {
+    } catch {
       toast.error('Could not update status.');
     }
   };
@@ -67,7 +77,7 @@ const MyTripsPage = () => {
       const { data } = await tripAPI.duplicate(tripId);
       setTrips((prev) => [data.trip, ...prev]);
       toast.success(data.message);
-    } catch (err) {
+    } catch {
       toast.error('Failed to duplicate trip.');
     }
   };
@@ -78,19 +88,17 @@ const MyTripsPage = () => {
       await tripAPI.delete(tripId);
       setTrips((prev) => prev.filter((t) => t._id !== tripId));
       toast.success('Trip deleted.');
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete trip.');
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="trip-management-module space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">My Trips</h1>
-          <p className="text-sm text-slate-500">
-            Create, edit, duplicate, track status, and open day-wise itineraries.
-          </p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{pageTitle}</h1>
+          <p className="text-sm text-slate-500">{pageSubtitle}</p>
         </div>
         <Link
           to="/trips/create"
@@ -103,21 +111,23 @@ const MyTripsPage = () => {
 
       {/* Filters & Search */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-card lg:flex-row lg:items-center">
-        <div className="flex flex-wrap gap-2">
-          {STATUS_TABS.map((status) => (
-            <button
-              key={status}
-              onClick={() => setActiveStatus(status)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                activeStatus === status
-                  ? 'bg-sky-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {status}
-            </button>
-          ))}
-        </div>
+        {!hideTabs && (
+          <div className="flex flex-wrap gap-2">
+            {STATUS_TABS.map((status) => (
+              <button
+                key={status}
+                onClick={() => setActiveStatus(status)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  activeStatus === status
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="relative w-full lg:w-72">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -185,21 +195,21 @@ const MyTripsPage = () => {
               <div className="flex flex-1 flex-col p-5">
                 <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
                   <div>
-                    <span className="text-slate-400 block">Dates</span>
+                    <span className="block text-slate-400">Dates</span>
                     <span className="mt-0.5 flex items-center gap-1 font-semibold text-slate-800">
-                      <Calendar className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-sky-600" />
                       <span className="truncate">{trip.startDate}</span>
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Travellers</span>
+                    <span className="block text-slate-400">Travellers</span>
                     <span className="mt-0.5 flex items-center gap-1 font-semibold text-slate-800">
                       <Users className="h-3.5 w-3.5 text-orange-500" />
                       {trip.travellersCount} People
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Budget</span>
+                    <span className="block text-slate-400">Budget</span>
                     <span className="mt-0.5 flex items-center font-bold text-slate-900">
                       <IndianRupee className="h-3.5 w-3.5 text-emerald-600" />
                       {Number(trip.totalBudget).toLocaleString('en-IN')}
@@ -261,4 +271,4 @@ const MyTripsPage = () => {
   );
 };
 
-export default MyTripsPage;
+export default MyTrips;

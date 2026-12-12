@@ -5,31 +5,41 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import PublicLayout from './layouts/PublicLayout';
 import DashboardLayout from './layouts/DashboardLayout';
 
-// Public Pages
-import HomePage from './pages/public/HomePage';
-import ExploreDestinationsPage from './pages/public/ExploreDestinationsPage';
-import DestinationDetailPage from './pages/public/DestinationDetailPage';
+// Member 1 – Home Module
+import Home from './modules/home/Home';
+
+// Member 2 – Authentication Module
+import Login from './modules/authentication/Login';
+import Register from './modules/authentication/Register';
+import ForgotPassword from './modules/authentication/ForgotPassword';
+import ResetPassword from './modules/authentication/ResetPassword';
+import Profile from './modules/authentication/Profile';
+
+// Member 3 – Destination Management Module
+import DestinationList from './modules/destinations/DestinationList';
+import DestinationDetails from './modules/destinations/DestinationDetails';
+import Favorites from './modules/destinations/Favorites';
+
+// Member 4 – Trip Management Module
+import CreateTrip from './modules/trip-management/CreateTrip';
+import EditTrip from './modules/trip-management/EditTrip';
+import MyTrips from './modules/trip-management/MyTrips';
+import UpcomingTrips from './modules/trip-management/UpcomingTrips';
+import CompletedTrips from './modules/trip-management/CompletedTrips';
+
+// Member 5 – Itinerary & Budget Module
+import Itinerary from './modules/itinerary-budget/Itinerary';
+import BudgetCalculator from './modules/itinerary-budget/BudgetCalculator';
+
+// Member 6 – Travel Diary & Admin Module
+import TravelDiary from './modules/travel-diary/TravelDiary';
+import AdminDashboard from './modules/travel-diary/AdminDashboard';
+
+// Shared / Preserved Supporting Pages
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
-
-// Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
-
-// Dashboard Pages
 import DashboardPage from './pages/dashboard/DashboardPage';
-import CreateTripPage from './pages/dashboard/CreateTripPage';
-import EditTripPage from './pages/dashboard/EditTripPage';
-import MyTripsPage from './pages/dashboard/MyTripsPage';
 import TripDetailPage from './pages/dashboard/TripDetailPage';
-import ItineraryOverviewPage from './pages/dashboard/ItineraryOverviewPage';
-import TravelDiaryPage from './pages/dashboard/TravelDiaryPage';
-import BudgetManagerPage from './pages/dashboard/BudgetManagerPage';
-import WishlistPage from './pages/dashboard/WishlistPage';
-import ProfilePage from './pages/dashboard/ProfilePage';
-import AdminDashboardPage from './pages/dashboard/AdminDashboardPage';
 
 function App() {
   return (
@@ -51,15 +61,15 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/explore" element={<ExploreDestinationsPage />} />
-            <Route path="/destinations/:id" element={<DestinationDetailPage />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<DestinationList />} />
+            <Route path="/destinations/:id" element={<DestinationDetails />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:token" element={<ResetPassword />} />
           </Route>
 
           {/* Protected Dashboard Routes */}
@@ -71,20 +81,22 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/trips" element={<MyTripsPage />} />
-            <Route path="/trips/create" element={<CreateTripPage />} />
-            <Route path="/trips/edit/:id" element={<EditTripPage />} />
+            <Route path="/trips" element={<MyTrips />} />
+            <Route path="/trips/upcoming" element={<UpcomingTrips />} />
+            <Route path="/trips/completed" element={<CompletedTrips />} />
+            <Route path="/trips/create" element={<CreateTrip />} />
+            <Route path="/trips/edit/:id" element={<EditTrip />} />
             <Route path="/trips/:id" element={<TripDetailPage />} />
-            <Route path="/itinerary" element={<ItineraryOverviewPage />} />
-            <Route path="/diary" element={<TravelDiaryPage />} />
-            <Route path="/budget" element={<BudgetManagerPage />} />
-            <Route path="/wishlist" element={<WishlistPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/itinerary" element={<Itinerary />} />
+            <Route path="/diary" element={<TravelDiary />} />
+            <Route path="/budget" element={<BudgetCalculator />} />
+            <Route path="/wishlist" element={<Favorites />} />
+            <Route path="/profile" element={<Profile />} />
             <Route
               path="/admin"
               element={
                 <ProtectedRoute adminOnly>
-                  <AdminDashboardPage />
+                  <AdminDashboard />
                 </ProtectedRoute>
               }
             />

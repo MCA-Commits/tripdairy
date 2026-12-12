@@ -1,29 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  ArrowRight,
   BookOpen,
   CalendarCheck,
   CheckCircle2,
-  Compass,
   Globe2,
   HeartHandshake,
   IndianRupee,
   ListChecks,
   Mail,
-  MapPin,
-  Search,
   ShieldCheck,
-  Sparkles,
   Star,
-  TrendingUp,
 } from 'lucide-react';
 import { destinationAPI, miscAPI } from '../../services/api';
-import DestinationCard from '../../components/common/DestinationCard';
 import SmartImage from '../../components/common/SmartImage';
+import Hero from './Hero';
+import FeaturedDestinations from './FeaturedDestinations';
+import PopularPlaces from './PopularPlaces';
+import './Home.css';
 
-const HomePage = () => {
+const Home = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [popularDestinations, setPopularDestinations] = useState([]);
@@ -147,184 +144,16 @@ const HomePage = () => {
   ];
 
   return (
-    <div>
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-slate-900">
-        <SmartImage
-          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85"
-          alt="Discover the World with TripDiary"
-          className="absolute inset-0 h-full w-full object-cover opacity-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-blue-950/70 to-sky-900/50" />
+    <div className="home-module">
+      <Hero
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        onSearch={handleHeroSearch}
+      />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-sky-200 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-orange-400" />
-              ✈ TripDiary — Plan Better. Travel Happier. Remember Forever.
-            </span>
+      <FeaturedDestinations destinations={popularDestinations} loading={loading} />
 
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
-              Discover the World, <span className="text-sky-400">One Trip at a Time.</span>
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              Plan your perfect journey, organize your budget and save every unforgettable memory.
-            </p>
-
-            {/* Search destination input */}
-            <form
-              onSubmit={handleHeroSearch}
-              className="mt-8 flex flex-col gap-3 rounded-2xl bg-white/95 p-2.5 shadow-elevated backdrop-blur sm:flex-row sm:items-center"
-            >
-              <div className="flex flex-1 items-center gap-3 px-3">
-                <Search className="h-5 w-5 shrink-0 text-sky-600" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search destination (e.g., Ooty, Munnar, Bali, Jaipur, Paris)..."
-                  className="w-full bg-transparent py-2 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-105"
-              >
-                Search Destination
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
-
-            {/* CTA Buttons */}
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link
-                to="/trips/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
-              >
-                Start Planning
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/explore"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
-              >
-                <Compass className="h-4 w-4 text-orange-300" />
-                Explore Destinations
-              </Link>
-            </div>
-
-            {/* Quick region pills */}
-            <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-slate-300">
-              <span className="font-semibold text-slate-400">Quick Picks:</span>
-              {['Tamil Nadu', 'Kerala', 'Goa', 'Rajasthan', 'Himachal Pradesh', 'International'].map(
-                (item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        item === 'International'
-                          ? '/explore?region=International'
-                          : `/explore?state=${encodeURIComponent(item)}`
-                      )
-                    }
-                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white transition hover:border-sky-400 hover:bg-sky-500/30"
-                  >
-                    {item}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* POPULAR DESTINATIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-sky-600">
-              Curated Getaways
-            </span>
-            <h2 className="mt-1 text-3xl font-extrabold text-slate-900">Popular Destinations</h2>
-            <p className="mt-2 text-slate-600">
-              Handpicked escapes across India and the globe with transparent budget estimates.
-            </p>
-          </div>
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-sky-700"
-          >
-            View all destinations
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-96 animate-pulse rounded-2xl bg-slate-200" />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {popularDestinations.map((dest) => (
-              <DestinationCard key={dest._id} destination={dest} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* TRENDING TRAVEL PLACES */}
-      <section className="bg-slate-50 py-16 border-y border-slate-100">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-orange-600">
-                <TrendingUp className="h-4 w-4" /> Hot This Season
-              </span>
-              <h2 className="mt-1 text-3xl font-extrabold text-slate-900">Trending Travel Places</h2>
-            </div>
-            <Link
-              to="/explore"
-              className="text-sm font-bold text-orange-600 hover:text-orange-700"
-            >
-              Explore trending spots →
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {trendingDestinations.map((dest) => (
-              <Link
-                key={dest._id}
-                to={`/destinations/${dest._id}`}
-                className="group relative h-72 overflow-hidden rounded-2xl shadow-card"
-              >
-                <SmartImage
-                  src={dest.imageUrl}
-                  alt={dest.name}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent" />
-                <div className="absolute left-4 top-4 rounded-full bg-orange-500 px-3 py-1 text-[11px] font-bold text-white shadow">
-                  Trending
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <h3 className="text-lg font-bold">{dest.name}</h3>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-200">
-                    <MapPin className="h-3.5 w-3.5 text-sky-400" />
-                    {dest.state}, {dest.country}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-sky-300">
-                    From ₹{Number(dest.estimatedBudget).toLocaleString('en-IN')} • {dest.recommendedDays} Days
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PopularPlaces destinations={trendingDestinations} />
 
       {/* WHY CHOOSE TRIPDIARY */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -525,4 +354,4 @@ const HomePage = () => {
   );
 };
 
-export default HomePage;
+export default Home;

@@ -1,4 +1,4 @@
-const Trip = require('../models/Trip');
+const Trip = require('../../models/Trip');
 
 const verifyTripOwnership = async (tripId, userId) => {
   const trip = await Trip.findById(tripId);

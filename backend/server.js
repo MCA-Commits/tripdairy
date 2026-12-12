@@ -27,10 +27,12 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/destinations', require('./routes/destinationRoutes'));
-app.use('/api/trips', require('./routes/tripRoutes'));
-app.use('/api/diary', require('./routes/diaryRoutes'));
+app.use('/api/auth', require('./modules/authentication/auth.routes'));
+app.use('/api/destinations', require('./modules/destinations/destination.routes'));
+app.use('/api/trips', require('./modules/trips/trip.routes'));
+app.use('/api/trips', require('./modules/expenses/expense.routes'));
+app.use('/api/trips', require('./modules/itinerary/itinerary.routes'));
+app.use('/api/diary', require('./modules/diary/diary.routes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api', require('./routes/miscRoutes'));
 

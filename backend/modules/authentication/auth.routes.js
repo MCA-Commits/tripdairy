@@ -8,8 +8,8 @@ const {
   forgotPassword,
   resetPassword,
   toggleWishlist,
-} = require('../controllers/authController');
-const { protect } = require('../middleware/authMiddleware');
+} = require('./auth.controller');
+const { protect } = require('../../middleware/authMiddleware');
 
 router.post('/register', register);
 router.post('/login', login);
