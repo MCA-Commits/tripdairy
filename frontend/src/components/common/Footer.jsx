@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Facebook, Instagram, Mail, MapPin, Phone, Plane, Twitter, Youtube } from 'lucide-react';
 
 const Footer = () => {
@@ -8,14 +7,14 @@ const Footer = () => {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
-            <Link to="/" className="flex items-center gap-2.5">
+            <a href="#home" className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white">
                 <Plane className="h-5 w-5 -rotate-12" />
               </div>
               <span className="text-xl font-extrabold text-white">
                 Trip<span className="text-sky-400">Diary</span>
               </span>
-            </Link>
+            </a>
             <p className="mt-3 text-sm font-semibold text-orange-400">
               "Plan Better. Travel Happier. Remember Forever."
             </p>
@@ -46,32 +45,32 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Explore</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Home Sections</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link to="/explore" className="transition hover:text-sky-400">
-                  Explore Destinations
-                </Link>
+                <a href="#popular" className="transition hover:text-sky-400">
+                  Popular Destinations
+                </a>
               </li>
               <li>
-                <Link to="/trips/create" className="transition hover:text-sky-400">
-                  Plan a New Trip
-                </Link>
+                <a href="#trending" className="transition hover:text-sky-400">
+                  Trending Travel Places
+                </a>
               </li>
               <li>
-                <Link to="/trips" className="transition hover:text-sky-400">
-                  My Trips & Itineraries
-                </Link>
+                <a href="#why-choose" className="transition hover:text-sky-400">
+                  Why Choose TripDiary
+                </a>
               </li>
               <li>
-                <Link to="/diary" className="transition hover:text-sky-400">
-                  My Travel Diary
-                </Link>
+                <a href="#how-it-works" className="transition hover:text-sky-400">
+                  How It Works
+                </a>
               </li>
               <li>
-                <Link to="/budget" className="transition hover:text-sky-400">
-                  Budget Overview
-                </Link>
+                <a href="#features" className="transition hover:text-sky-400">
+                  Planning Features
+                </a>
               </li>
             </ul>
           </div>
@@ -81,46 +80,46 @@ const Footer = () => {
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">Top Regions</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link to="/explore?state=Tamil Nadu" className="transition hover:text-sky-400">
+                <a href="#popular" className="transition hover:text-sky-400">
                   Tamil Nadu Hill & Temple Trails
-                </Link>
+                </a>
               </li>
               <li>
-                <Link to="/explore?state=Kerala" className="transition hover:text-sky-400">
+                <a href="#popular" className="transition hover:text-sky-400">
                   Kerala Backwaters & Tea Estates
-                </Link>
+                </a>
               </li>
               <li>
-                <Link to="/explore?state=Rajasthan" className="transition hover:text-sky-400">
+                <a href="#popular" className="transition hover:text-sky-400">
                   Royal Rajasthan Forts
-                </Link>
+                </a>
               </li>
               <li>
-                <Link to="/explore?state=Himachal Pradesh" className="transition hover:text-sky-400">
+                <a href="#popular" className="transition hover:text-sky-400">
                   Himachal Himalayas
-                </Link>
+                </a>
               </li>
               <li>
-                <Link to="/explore?region=International" className="transition hover:text-sky-400">
+                <a href="#popular" className="transition hover:text-sky-400">
                   International Getaways
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Company & Contact */}
+          {/* Contact */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Company</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Connect</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link to="/about" className="transition hover:text-sky-400">
-                  About TripDiary
-                </Link>
+                <a href="#reviews" className="transition hover:text-sky-400">
+                  Traveler Stories
+                </a>
               </li>
               <li>
-                <Link to="/contact" className="transition hover:text-sky-400">
-                  Contact Support
-                </Link>
+                <a href="#newsletter" className="transition hover:text-sky-400">
+                  Newsletter Signup
+                </a>
               </li>
               <li className="flex items-start gap-2 text-slate-400">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
@@ -141,15 +140,15 @@ const Footer = () => {
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-xs text-slate-400 sm:flex-row">
           <p>© {new Date().getFullYear()} TripDiary. Your Journey, Your Memories, Your Story.</p>
           <div className="flex gap-5">
-            <Link to="/about" className="hover:text-white">
+            <a href="#how-it-works" className="hover:text-white">
               How It Works
-            </Link>
-            <Link to="/contact" className="hover:text-white">
-              Help Center
-            </Link>
-            <Link to="/register" className="hover:text-white">
-              Get Started Free
-            </Link>
+            </a>
+            <a href="#features" className="hover:text-white">
+              Features
+            </a>
+            <a href="#newsletter" className="hover:text-white">
+              Subscribe
+            </a>
           </div>
         </div>
       </div>

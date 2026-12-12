@@ -21,17 +21,13 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
-    app: 'TripDiary API',
+    app: 'TripDiary Home Module API',
     status: 'healthy',
     timestamp: new Date().toISOString(),
   });
 });
 
-app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/destinations', require('./routes/destinationRoutes'));
-app.use('/api/trips', require('./routes/tripRoutes'));
-app.use('/api/diary', require('./routes/diaryRoutes'));
-app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api', require('./routes/miscRoutes'));
 
 app.use(notFound);
@@ -51,7 +47,7 @@ const startServer = async () => {
   }
 
   app.listen(PORT, () => {
-    console.log(`TripDiary server running on http://localhost:${PORT}`);
+    console.log(`TripDiary Home server running on http://localhost:${PORT}`);
   });
 };
 

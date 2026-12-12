@@ -1,12 +1,7 @@
-import { Link } from 'react-router-dom';
-import { Calendar, Heart, IndianRupee, MapPin, Star, ArrowRight } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { ArrowRight, Calendar, IndianRupee, MapPin, Star } from 'lucide-react';
 import SmartImage from './SmartImage';
 
-const DestinationCard = ({ destination }) => {
-  const { isInWishlist, toggleWishlist } = useAuth();
-  const saved = isInWishlist(destination._id);
-
+const DestinationCard = ({ destination, onSelect }) => {
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elevated">
       {/* Image */}
@@ -18,23 +13,11 @@ const DestinationCard = ({ destination }) => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/15 to-transparent" />
 
-        {/* Category & Rating */}
+        {/* Category */}
         <div className="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between">
           <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-slate-800 shadow-sm">
             {destination.category}
           </span>
-          <button
-            type="button"
-            onClick={() => toggleWishlist(destination._id)}
-            aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-            className={`flex h-9 w-9 items-center justify-center rounded-full shadow-md transition ${
-              saved
-                ? 'bg-orange-500 text-white'
-                : 'bg-white/95 text-slate-600 hover:bg-orange-50 hover:text-orange-500'
-            }`}
-          >
-            <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
-          </button>
         </div>
 
         {/* Location overlay */}
@@ -72,7 +55,7 @@ const DestinationCard = ({ destination }) => {
           </div>
           <div>
             <span className="block text-slate-400">Best Time</span>
-            <span className="mt-0.5 flex items-center gap-1 font-semibold text-slate-800 truncate">
+            <span className="mt-0.5 flex items-center gap-1 truncate font-semibold text-slate-800">
               <Calendar className="h-3.5 w-3.5 shrink-0 text-orange-500" />
               <span className="truncate">{destination.bestTimeToVisit}</span>
             </span>
@@ -98,25 +81,15 @@ const DestinationCard = ({ destination }) => {
           </div>
         )}
 
-        {/* Actions */}
-        <div className="mt-auto flex items-center gap-2.5 pt-5">
-          <Link
-            to={`/destinations/${destination._id}`}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-800 py-2.5 text-sm font-semibold text-white transition hover:brightness-105"
-          >
-            View Details
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+        {/* Action */}
+        <div className="mt-auto pt-5">
           <button
             type="button"
-            onClick={() => toggleWishlist(destination._id)}
-            className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
-              saved
-                ? 'border-orange-200 bg-orange-50 text-orange-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:text-orange-600'
-            }`}
+            onClick={() => onSelect?.(destination)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-800 py-2.5 text-sm font-semibold text-white transition hover:brightness-105"
           >
-            {saved ? 'Saved' : 'Wishlist'}
+            View Highlights
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>

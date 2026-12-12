@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowRight,
   BookOpen,
+  Calendar,
   CalendarCheck,
   CheckCircle2,
   Compass,
@@ -18,45 +18,67 @@ import {
   Sparkles,
   Star,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { destinationAPI, miscAPI } from '../../services/api';
 import DestinationCard from '../../components/common/DestinationCard';
 import SmartImage from '../../components/common/SmartImage';
 
 const HomePage = () => {
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeRegion, setActiveRegion] = useState('All');
   const [popularDestinations, setPopularDestinations] = useState([]);
   const [trendingDestinations, setTrendingDestinations] = useState([]);
+  const [selectedDestination, setSelectedDestination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
 
-  useEffect(() => {
-    const fetchHighlights = async () => {
-      try {
+  const loadDestinations = async (params = {}) => {
+    setLoading(true);
+    try {
+      const hasFilters = Boolean(params.search || params.state || params.region);
+      if (hasFilters) {
+        const res = await destinationAPI.getAll(params);
+        setPopularDestinations(res.data.destinations || []);
+      } else {
         const [popRes, trendRes] = await Promise.all([
           destinationAPI.getAll({ popular: 'true' }),
           destinationAPI.getAll({ trending: 'true' }),
         ]);
         setPopularDestinations((popRes.data.destinations || []).slice(0, 6));
         setTrendingDestinations((trendRes.data.destinations || []).slice(0, 4));
-      } catch (err) {
-        console.error('Failed to load homepage destinations:', err);
-      } finally {
-        setLoading(false);
       }
-    };
-    fetchHighlights();
+    } catch (err) {
+      console.error('Failed to load homepage destinations:', err);
+      toast.error('Could not load destinations.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDestinations();
   }, []);
 
-  const handleHeroSearch = (e) => {
+  const handleHeroSearch = async (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/explore?search=${encodeURIComponent(searchQuery.trim())}`);
+    setActiveRegion('All');
+    await loadDestinations(searchQuery.trim() ? { search: searchQuery.trim() } : {});
+    document.getElementById('popular')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleQuickPick = async (item) => {
+    setActiveRegion(item);
+    setSearchQuery('');
+    if (item === 'All') {
+      await loadDestinations();
+    } else if (item === 'International') {
+      await loadDestinations({ region: 'International' });
     } else {
-      navigate('/explore');
+      await loadDestinations({ state: item });
     }
+    document.getElementById('popular')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleNewsletter = async (e) => {
@@ -147,7 +169,7 @@ const HomePage = () => {
   ];
 
   return (
-    <div>
+    <div id="home">
       {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-slate-900">
         <SmartImage
@@ -198,67 +220,80 @@ const HomePage = () => {
 
             {/* CTA Buttons */}
             <div className="mt-7 flex flex-wrap items-center gap-4">
-              <Link
-                to="/trips/create"
+              <a
+                href="#popular"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-110"
               >
-                Start Planning
+                Start Exploring
                 <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/explore"
+              </a>
+              <a
+                href="#trending"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
               >
                 <Compass className="h-4 w-4 text-orange-300" />
-                Explore Destinations
-              </Link>
+                Trending Places
+              </a>
             </div>
 
             {/* Quick region pills */}
             <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-slate-300">
               <span className="font-semibold text-slate-400">Quick Picks:</span>
-              {['Tamil Nadu', 'Kerala', 'Goa', 'Rajasthan', 'Himachal Pradesh', 'International'].map(
-                (item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        item === 'International'
-                          ? '/explore?region=International'
-                          : `/explore?state=${encodeURIComponent(item)}`
-                      )
-                    }
-                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium text-white transition hover:border-sky-400 hover:bg-sky-500/30"
-                  >
-                    {item}
-                  </button>
-                )
-              )}
+              {[
+                'All',
+                'Tamil Nadu',
+                'Kerala',
+                'Goa',
+                'Rajasthan',
+                'Himachal Pradesh',
+                'International',
+              ].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handleQuickPick(item)}
+                  className={`rounded-full border px-3 py-1 font-medium transition ${
+                    activeRegion === item
+                      ? 'border-sky-400 bg-sky-500 text-white'
+                      : 'border-white/20 bg-white/10 text-white hover:border-sky-400 hover:bg-sky-500/30'
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* POPULAR DESTINATIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="popular" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">
               Curated Getaways
             </span>
-            <h2 className="mt-1 text-3xl font-extrabold text-slate-900">Popular Destinations</h2>
+            <h2 className="mt-1 text-3xl font-extrabold text-slate-900">
+              {searchQuery.trim()
+                ? `Results for "${searchQuery.trim()}"`
+                : activeRegion !== 'All'
+                ? `${activeRegion} Destinations`
+                : 'Popular Destinations'}
+            </h2>
             <p className="mt-2 text-slate-600">
               Handpicked escapes across India and the globe with transparent budget estimates.
             </p>
           </div>
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-sky-700"
-          >
-            View all destinations
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          {(activeRegion !== 'All' || searchQuery.trim()) && (
+            <button
+              type="button"
+              onClick={() => handleQuickPick('All')}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-sky-700"
+            >
+              Reset filter
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -267,17 +302,32 @@ const HomePage = () => {
               <div key={n} className="h-96 animate-pulse rounded-2xl bg-slate-200" />
             ))}
           </div>
+        ) : popularDestinations.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-10 text-center">
+            <p className="text-base font-bold text-slate-800">No destinations matched your filter.</p>
+            <button
+              type="button"
+              onClick={() => handleQuickPick('All')}
+              className="mt-4 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Show Popular Destinations
+            </button>
+          </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {popularDestinations.map((dest) => (
-              <DestinationCard key={dest._id} destination={dest} />
+              <DestinationCard
+                key={dest._id}
+                destination={dest}
+                onSelect={setSelectedDestination}
+              />
             ))}
           </div>
         )}
       </section>
 
       {/* TRENDING TRAVEL PLACES */}
-      <section className="bg-slate-50 py-16 border-y border-slate-100">
+      <section id="trending" className="border-y border-slate-100 bg-slate-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -286,20 +336,21 @@ const HomePage = () => {
               </span>
               <h2 className="mt-1 text-3xl font-extrabold text-slate-900">Trending Travel Places</h2>
             </div>
-            <Link
-              to="/explore"
+            <a
+              href="#popular"
               className="text-sm font-bold text-orange-600 hover:text-orange-700"
             >
-              Explore trending spots →
-            </Link>
+              Browse popular spots →
+            </a>
           </div>
 
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {trendingDestinations.map((dest) => (
-              <Link
+              <button
                 key={dest._id}
-                to={`/destinations/${dest._id}`}
-                className="group relative h-72 overflow-hidden rounded-2xl shadow-card"
+                type="button"
+                onClick={() => setSelectedDestination(dest)}
+                className="group relative h-72 overflow-hidden rounded-2xl text-left shadow-card"
               >
                 <SmartImage
                   src={dest.imageUrl}
@@ -320,14 +371,14 @@ const HomePage = () => {
                     From ₹{Number(dest.estimatedBudget).toLocaleString('en-IN')} • {dest.recommendedDays} Days
                   </p>
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
       {/* WHY CHOOSE TRIPDIARY */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="why-choose" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-600">
             Built For Modern Travelers
@@ -355,7 +406,10 @@ const HomePage = () => {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-16 text-white">
+      <section
+        id="how-it-works"
+        className="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-16 text-white"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-orange-400">
@@ -380,7 +434,7 @@ const HomePage = () => {
       </section>
 
       {/* TRAVEL PLANNING FEATURES */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">
@@ -449,7 +503,7 @@ const HomePage = () => {
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="bg-sky-50/70 py-16">
+      <section id="reviews" className="bg-sky-50/70 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-sky-600">
@@ -488,7 +542,7 @@ const HomePage = () => {
       </section>
 
       {/* NEWSLETTER */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="newsletter" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-sky-500 via-blue-700 to-slate-900 p-8 text-white shadow-elevated sm:p-12">
           <div className="mx-auto max-w-2xl text-center">
             <Mail className="mx-auto h-10 w-10 text-orange-300" />
@@ -521,6 +575,93 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* DESTINATION QUICK VIEW MODAL */}
+      {selectedDestination && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedDestination(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-elevated"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative h-64">
+              <SmartImage
+                src={selectedDestination.imageUrl}
+                alt={selectedDestination.name}
+                className="h-full w-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedDestination(null)}
+                className="absolute right-4 top-4 rounded-full bg-slate-900/75 p-2 text-white hover:bg-slate-900"
+                aria-label="Close destination preview"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent p-6 text-white">
+                <span className="rounded-full bg-sky-500 px-3 py-1 text-xs font-bold">
+                  {selectedDestination.category}
+                </span>
+                <h3 className="mt-2 text-2xl font-extrabold">{selectedDestination.name}</h3>
+                <p className="mt-1 flex items-center gap-1 text-xs text-slate-200">
+                  <MapPin className="h-3.5 w-3.5 text-orange-400" />
+                  {selectedDestination.state === selectedDestination.country
+                    ? selectedDestination.country
+                    : `${selectedDestination.state}, ${selectedDestination.country}`}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4 p-6">
+              <p className="text-sm leading-relaxed text-slate-600">
+                {selectedDestination.description || selectedDestination.shortDescription}
+              </p>
+
+              <div className="grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 p-4 text-xs">
+                <div>
+                  <span className="text-slate-400">Est. Budget</span>
+                  <p className="mt-1 font-bold text-slate-900">
+                    ₹{Number(selectedDestination.estimatedBudget).toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-slate-400">Recommended</span>
+                  <p className="mt-1 font-bold text-slate-900">
+                    {selectedDestination.recommendedDays} Days
+                  </p>
+                </div>
+                <div>
+                  <span className="text-slate-400">Best Time</span>
+                  <p className="mt-1 flex items-center gap-1 font-bold text-slate-900">
+                    <Calendar className="h-3.5 w-3.5 text-orange-500" />
+                    {selectedDestination.bestTimeToVisit}
+                  </p>
+                </div>
+              </div>
+
+              {selectedDestination.popularAttractions?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Top Attractions
+                  </h4>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {selectedDestination.popularAttractions.map((attr) => (
+                      <span
+                        key={attr.name}
+                        className="rounded-lg bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700"
+                      >
+                        {attr.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

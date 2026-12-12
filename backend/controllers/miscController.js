@@ -1,4 +1,4 @@
-const { Newsletter, ContactMessage } = require('../models/Misc');
+const Newsletter = require('../models/Misc');
 
 // POST /api/newsletter
 const subscribeNewsletter = async (req, res, next) => {
@@ -23,22 +23,4 @@ const subscribeNewsletter = async (req, res, next) => {
   }
 };
 
-// POST /api/contact
-const submitContactMessage = async (req, res, next) => {
-  try {
-    const { name, email, subject, message } = req.body;
-    if (!name || !email || !subject || !message) {
-      return res.status(400).json({ success: false, message: 'Please fill in all fields.' });
-    }
-
-    await ContactMessage.create({ name, email, subject, message });
-    res.status(201).json({
-      success: true,
-      message: 'Thank you for reaching out! Our TripDiary team will reply shortly.',
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-module.exports = { subscribeNewsletter, submitContactMessage };
+module.exports = { subscribeNewsletter };
