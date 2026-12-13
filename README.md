@@ -1,87 +1,106 @@
-# ✈ TripDiary – Complete Travel Planning Web Application
+# TripDiary
 
-> **"Plan Better. Travel Happier. Remember Forever."**  
-> *Your Journey, Your Memories, Your Story.*
+TripDiary is a full-stack travel planning and journaling application. Travelers can discover destinations, plan trips and itineraries, track trip expenses, save destinations, and record travel diary entries. An administrator can manage destinations.
 
-TripDiary is a full-stack MERN travel planning web application built with **React, Tailwind CSS, Lucide Icons, Node.js, Express.js, and MongoDB/Mongoose**.
+## Project objectives
 
----
+- Make destination discovery and trip planning available in one application.
+- Help travelers organize itineraries, budgets, and trip-related memories.
+- Provide account-based access to personal travel data and administrative destination management.
 
-## Key Features
+## Features
 
-- **Home & Discovery**: Hero search, Popular Destinations, Trending Places, Why Choose TripDiary, How It Works, Testimonials, and MongoDB-backed Newsletter & Contact forms.
-- **Explore Destinations**: 23 curated Indian & International destinations across **Tamil Nadu, Kerala, Karnataka, Goa, Rajasthan, Himachal Pradesh**, and global icons (**Bali, Paris, Kyoto, Swiss Alps, Santorini, Dubai**), with filters for Country, State, Budget Range, Travel Type, and Category, plus individual destination detail pages.
-- **Authentication & Role-Based Access**: Registration (with validation, duplicate email protection, password hashing via `bcryptjs`), Login (`Remember Me` + Forgot/Reset Password), JWT protected routes, and role-based Admin Console.
-- **User Dashboard**: Personalized welcome banner, live stats (Total trips, Upcoming, Completed, Total budget, Saved wishlist), Quick Actions, Recent & Upcoming trips, Saved Destinations, and Budget Overview.
-- **Create & Manage Trips**: Full trip CRUD, status management (`Planning`, `Upcoming`, `Ongoing`, `Completed`, `Cancelled`), and one-click Trip Duplication (cloning itineraries).
-- **Day-Wise Itinerary Planner**: Interactive timeline layout supporting adding/editing/deleting days and activities, estimated expense tracking, notes, Up/Down activity reordering persisted in MongoDB, and clean print-ready styling (`Print Itinerary`).
-- **My Travel Diary & Budget Manager**: Capture travel stories with moods, highlights, and photos linked to trips, plus cross-trip budget tracking.
+- Browse, search, filter, and view destination details.
+- Register and sign in, manage a profile, and reset a forgotten password.
+- Create, edit, view, duplicate, and delete trips.
+- Organize trip itineraries by day and activity, including estimated expenses.
+- Record trip expenses and travel diary entries.
+- Save destinations to a personal wishlist.
+- Access an administrator dashboard to manage destinations.
+- Submit contact forms and subscribe to the newsletter.
+- Automatically initialize destination and sample application data when the backend starts with an empty destination collection.
 
----
+## Technologies
 
-## Project Structure
+- **Frontend:** React, Vite, React Router, Axios, Tailwind CSS, Lucide React
+- **Backend:** Node.js, Express, Mongoose, MongoDB
+- **Authentication and middleware:** JSON Web Tokens, bcryptjs, CORS, dotenv
+
+## Project structure
 
 ```text
-tripdiary/
+TripDairy-New/
   backend/
-    config/         # MongoDB connection
-    controllers/    # Auth, Destinations, Trips, Itinerary, Diary, Misc, Admin
-    middleware/     # JWT protection, role authorization, error handling
-    models/         # Mongoose schemas (User, Destination, Trip, DiaryEntry, Misc)
-    routes/         # Express REST API routes
-    utils/          # JWT helper & auto-seed dataset (22 destinations + demo accounts)
-    server.js       # Express entry point
+    config/         MongoDB connection
+    controllers/    API request handlers
+    middleware/     Authentication and error handling
+    models/         Mongoose data models
+    routes/         Express API routes
+    utils/          Token and seed-data helpers
+    .env.example    Backend environment-variable template
+    server.js       API entry point
   frontend/
     src/
-      components/   # Navbar, Footer, DestinationCard, DashboardSidebar, ProtectedRoute
-      context/      # AuthContext (JWT, Wishlist, Remember Me)
-      layouts/      # PublicLayout & DashboardLayout
-      pages/        # Public, Auth, and Dashboard pages
-      services/     # Axios API client
-      App.jsx       # React Router setup
-      main.jsx
+      components/   Shared and dashboard components
+      context/      Authentication context
+      layouts/      Public and dashboard layouts
+      pages/        Public, authentication, and dashboard pages
+      services/     API client
+    vite.config.js
   README.md
 ```
 
----
-
 ## Prerequisites
 
-- **Node.js** (v18+ recommended)
-- **MongoDB** (Community Server running locally on `mongodb://127.0.0.1:27017` or MongoDB Atlas URI)
+- Node.js and npm
+- MongoDB, either a local instance or a MongoDB connection URI
 
----
+## Configuration
 
-## Installation & Running Locally
+The backend loads environment variables from `backend/.env`. From the repository root, copy the provided template and edit the values as needed:
 
-### 1. Start MongoDB
-Make sure MongoDB is running locally on port `27017`. On Windows (if installed in `C:\Program Files\MongoDB\Server\8.0\bin`):
 ```powershell
-mkdir -Force .\mongodb-data
-& "C:\Program Files\MongoDB\Server\8.0\bin\mongod.exe" --dbpath .\mongodb-data
+Copy-Item backend\.env.example backend\.env
 ```
 
-### 2. Install & Start Backend
-```bash
-cd tripdiary/backend
+| Variable | Purpose | Default or template value |
+| --- | --- | --- |
+| `PORT` | Backend HTTP port | `5000` |
+| `MONGO_URI` | MongoDB connection URI | `mongodb://127.0.0.1:27017/tripdiary_db` |
+| `JWT_SECRET` | Secret used to sign authentication tokens | Set a private value; the template contains a placeholder |
+| `JWT_EXPIRE` | Token expiry duration | `7d` |
+| `CLIENT_URL` | Allowed frontend origin for CORS | `http://localhost:5173` |
+| `NODE_ENV` | Runtime environment; controls whether error stack traces are returned | No application-specific default |
+| `VITE_API_URL` | Optional frontend API base URL | `/api` |
+
+The backend has code-level fallbacks for `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRE`, and `CLIENT_URL`. Set a unique `JWT_SECRET` rather than relying on its development fallback, especially outside local development. `VITE_API_URL` is only needed when the API is not reached through the Vite `/api` proxy.
+
+## Installation and running locally
+
+Start MongoDB first and ensure the URI in `backend/.env` points to it. Then, from the repository root, install and start the backend:
+
+```powershell
+cd backend
 npm install
 npm run dev
 ```
-> The backend runs on `http://localhost:5000` and **automatically seeds** 23 destinations, demo traveler data, and an admin user on first startup.  
-> To manually re-seed at any time: `npm run seed`
 
-### 3. Install & Start Frontend
-Open a second terminal:
-```bash
-cd tripdiary/frontend
+The API listens on `http://localhost:5000` by default. Its health endpoint is `http://localhost:5000/api/health`. On startup, the backend initializes seed data if there are no destinations in the database.
+
+In a second terminal, from the repository root, install and start the frontend:
+
+```powershell
+cd frontend
 npm install
 npm run dev
 ```
-> The frontend runs on `http://localhost:5173` and proxies `/api` requests to `http://localhost:5000`.
 
----
+Open `http://localhost:5173`. Vite proxies `/api` requests to `http://localhost:5000` by default.
 
-## Demo Accounts
+To create a production frontend build, run `npm run build` from `frontend`. The backend can be started with `npm start` from `backend`.
 
-- **Traveler Account**: `arjun@tripdiary.com` / `Password@123`
-- **Admin Account**: `admin@tripdiary.com` / `Admin@123`
+## GitHub
+
+- **Repository:** [MCA-Commits/tripdairy](https://github.com/MCA-Commits/tripdairy)
+- **Working branch:** `abi`
+- **Remote:** `origin` (`https://github.com/MCA-Commits/tripdairy.git`)
